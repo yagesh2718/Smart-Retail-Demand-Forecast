@@ -173,7 +173,7 @@ Models were evaluated using a **chronological train-validation split** to preser
 
 ## 🔍 SHAP Explainability
 
-[SHAP Feature Importance](reports/figures/shap_feature_importance.png)
+![SHAP Feature Importance](reports/figures/shap_feature_importance.png)
 
 ![SHAP Summary Plot](reports/figures/shap_summary_plot.png)
 
