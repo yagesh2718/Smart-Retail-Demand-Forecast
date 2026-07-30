@@ -160,25 +160,27 @@ Models were evaluated using a **chronological train-validation split** to preser
 
 ## 🏠 Real-Time Sales Prediction
 
-> 
+![Real-Time Forecast](reports/figures/single_store_prediction.png)
 
 ---
 
 ## 📂 Batch Prediction
 
-> *Add screenshot here*
+![Batch Prediction](reports/figures/batch_processing.png)
 
 ---
 
 ## 📊 Analytics Dashboard
 
-> *Add screenshot here*
+![Analytics Dashboard](reports/figures/analytics.png)
 
 ---
 
 ## 🔍 SHAP Explainability
 
-> *Add screenshot here*
+[SHAP Feature Importance](reports/figures/shap_feature_importance.png)
+
+![SHAP Summary Plot](reports/figures/shap_summary_plot.png)
 
 ---
 
