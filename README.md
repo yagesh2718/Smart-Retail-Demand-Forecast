@@ -218,7 +218,7 @@ Models were evaluated using a **chronological train-validation split** to preser
 - SHAP model explainability
 - Real-time prediction interface
 - Batch CSV prediction
-- Interactive analytics dashboard
+- Analytics dashboard
 
 ---
 
