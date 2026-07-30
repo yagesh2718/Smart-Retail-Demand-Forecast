@@ -170,11 +170,6 @@ Models were evaluated using a **chronological train-validation split** to preser
 
 ---
 
-## 📊 Analytics Dashboard
-
-![Analytics Dashboard](reports/figures/analytics.png)
-
----
 
 ## 🔍 SHAP Explainability
 
