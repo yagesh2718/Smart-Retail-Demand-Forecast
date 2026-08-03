@@ -25,13 +25,13 @@ def run():
     col1, col2 = st.columns(2)
     with col1:
         if os.path.exists(shap_importance):
-            st.image(shap_importance, caption="Feature Importance (Magnitude of Impact)", use_column_width=True)
+            st.image(shap_importance, caption="Feature Importance (Magnitude of Impact)", use_container_width=True)
         else:
             st.warning("SHAP Importance plot missing.")
             
     with col2:
         if os.path.exists(shap_summary):
-            st.image(shap_summary, caption="SHAP Summary Plot (Directional Impact)", use_column_width=True)
+            st.image(shap_summary, caption="SHAP Summary Plot (Directional Impact)", use_container_width=True)
         else:
             st.warning("SHAP Summary plot missing.")
             
@@ -50,6 +50,6 @@ def run():
     
     img_path = os.path.join('reports', 'figures', eda_figures[selected_eda])
     if os.path.exists(img_path):
-        st.image(img_path, use_column_width=True)
+        st.image(img_path, use_container_width=True)
     else:
         st.warning(f"Image {eda_figures[selected_eda]} not found. Run Phase 3 (EDA).")
