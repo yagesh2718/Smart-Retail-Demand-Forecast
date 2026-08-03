@@ -7,9 +7,10 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-from app import Sales_Prediction, Batch_Prediction, Analytics
+from app import Sales_Prediction, Batch_Prediction, Analytics, Home
 
 PAGES = {
+    "Home": Home,
     "Real-Time Forecast": Sales_Prediction,
     "Batch Processing": Batch_Prediction,
     "Insights & Analytics": Analytics
