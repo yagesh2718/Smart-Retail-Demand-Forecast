@@ -1,13 +1,14 @@
 import streamlit as st
 import pandas as pd
 import os
+from config import METRICS_DIR, FIGURES_DIR
 
 def run():
     st.title("📊 Project Analytics & Model Explainability")
     st.markdown("---")
     
     st.header("1. Model Comparison")
-    metrics_path = os.path.join('reports', 'metrics', 'ensemble_comparison.csv')
+    metrics_path = os.path.join(METRICS_DIR, 'ensemble_comparison.csv')
     if os.path.exists(metrics_path):
         df_metrics = pd.read_csv(metrics_path)
         st.dataframe(df_metrics, use_container_width=True)
@@ -19,8 +20,8 @@ def run():
     st.header("2. Model Explainability (SHAP)")
     st.markdown("Understand what drives the XGBoost model's predictions.")
     
-    shap_importance = os.path.join('reports', 'figures', 'shap_feature_importance.png')
-    shap_summary = os.path.join('reports', 'figures', 'shap_summary_plot.png')
+    shap_importance = os.path.join(FIGURES_DIR, 'shap_feature_importance.png')
+    shap_summary = os.path.join(FIGURES_DIR, 'shap_summary_plot.png')
     
     col1, col2 = st.columns(2)
     with col1:
@@ -48,7 +49,7 @@ def run():
     
     selected_eda = st.selectbox("Select a chart to view:", list(eda_figures.keys()))
     
-    img_path = os.path.join('reports', 'figures', eda_figures[selected_eda])
+    img_path = os.path.join(FIGURES_DIR, eda_figures[selected_eda])
     if os.path.exists(img_path):
         st.image(img_path, use_container_width=True)
     else:

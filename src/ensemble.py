@@ -10,13 +10,16 @@ from sklearn.ensemble import RandomForestRegressor, VotingRegressor, StackingReg
 from sklearn.linear_model import LinearRegression
 from xgboost import XGBRegressor
 from lightgbm import LGBMRegressor
+from config import ENGINEERED_DATA_PATH, METRICS_DIR, MODELS_DIR, BEST_MODEL_PATH
+from utils import load_features_and_target, calculate_metrics
+from config import ENGINEERED_DATA_PATH, METRICS_DIR, MODELS_DIR, BEST_MODEL_PATH
 
-def load_data(filepath):
-    df = pd.read_csv(filepath)
-    y = df['Sales']
-    drop_cols = ['Sales', 'Date', 'Customers']
-    X = df.drop(columns=[col for col in drop_cols if col in df.columns])
-    return X, y
+# def load_data(filepath):
+#     df = pd.read_csv(filepath)
+#     y = df['Sales']
+#     drop_cols = ['Sales', 'Date', 'Customers']
+#     X = df.drop(columns=[col for col in drop_cols if col in df.columns])
+#     return X, y
 
 def load_tuned_params(filepath):
     xgb_params = {}
@@ -41,21 +44,17 @@ def evaluate_model(name, model, X_train, y_train, X_val, y_val):
     model.fit(X_train, y_train)
     preds = model.predict(X_val)
 
-    r2 = r2_score(y_val, preds)
-    rmse = np.sqrt(mean_squared_error(y_val, preds))
-    mae = mean_absolute_error(y_val, preds)
+    metrics = calculate_metrics(y_val, preds)
+    metrics['Model'] = name
 
-    print(f"{name}: R²={r2:.4f}, RMSE={rmse:.2f}, MAE={mae:.2f}")
+    print(f"{name}: R²={metrics['R2 Score']:.4f}, RMSE={metrics['RMSE']:.2f}, MAE={metrics['MAE']:.2f}")
 
-    return {'Model': name, 'R2 Score': round(r2, 4), 'RMSE': round(rmse, 2), 'MAE': round(mae, 2)}, model
+    return metrics, model
 
 def main():
-    data_path = os.path.join('data', 'processed', 'engineered_data.csv')
-    params_path = os.path.join('reports', 'metrics', 'tuning_results.csv')
-    metrics_dir = os.path.join('reports', 'metrics')
-    models_dir = 'models'
+    params_path = os.path.join(METRICS_DIR, 'tuning_results.csv')
 
-    X, y = load_data(data_path)
+    X, y = load_features_and_target(ENGINEERED_DATA_PATH)
     X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2, shuffle=False)
 
     xgb_params, lgb_params = load_tuned_params(params_path)
@@ -92,7 +91,7 @@ def main():
 
     results_df = pd.DataFrame(results).sort_values(by='R2 Score', ascending=False).reset_index(drop=True)
 
-    output_path = os.path.join(metrics_dir, 'ensemble_comparison.csv')
+    output_path = os.path.join(METRICS_DIR, 'ensemble_comparison.csv')
     results_df.to_csv(output_path, index=False)
 
     print("\nModel Comparison:")
@@ -104,10 +103,9 @@ def main():
     best_model = trained_models[best_model_name]
     best_model.fit(X, y)
 
-    best_model_path = os.path.join(models_dir, 'best_model.joblib')
-    joblib.dump(best_model, best_model_path)
-
-    print(f"Model saved to {best_model_path}")
+    best_model.fit(X, y)
+    joblib.dump(best_model, BEST_MODEL_PATH)
+    print(f"Model saved to {BEST_MODEL_PATH}")
 
 if __name__ == "__main__":
     main()

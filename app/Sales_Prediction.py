@@ -2,6 +2,7 @@ import streamlit as st
 from datetime import date
 import sys
 import os
+from ui_utils import init_pipeline
 
 sys.path.append(os.path.abspath('.'))
 from src.predict import load_model, load_encoders, get_feature_list, predict_single
@@ -11,10 +12,10 @@ def run():
     st.markdown("Adjust the store parameters below to generate a real-time sales forecast.")
     st.markdown("---")
     
-    @st.cache_resource
-    def init_pipeline():
-        model = load_model()
-        return model, load_encoders(), get_feature_list(model)
+    # @st.cache_resource
+    # def init_pipeline():
+    #     model = load_model()
+    #     return model, load_encoders(), get_feature_list(model)
         
     try:
         model, encoders, features = init_pipeline()

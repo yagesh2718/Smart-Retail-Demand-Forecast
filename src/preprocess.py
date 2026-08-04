@@ -1,6 +1,7 @@
 import os
 import pandas as pd
 import numpy as np
+from config import RAW_TRAIN_PATH, RAW_STORE_PATH, CLEANED_DATA_PATH
 
 def load_data(train_path, store_path):
     train_df = pd.read_csv(train_path, low_memory=False)
@@ -43,17 +44,13 @@ def clean_data(train_df, store_df):
     return df
 
 def main():
-    train_path = os.path.join('data', 'raw', 'train.csv')
-    store_path = os.path.join('data', 'raw', 'store.csv')
-    output_path = os.path.join('data', 'processed', 'cleaned_data.csv')
+    os.makedirs(os.path.dirname(CLEANED_DATA_PATH), exist_ok=True)
 
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-
-    train_df, store_df = load_data(train_path, store_path)
+    train_df, store_df = load_data(RAW_TRAIN_PATH, RAW_STORE_PATH)
     cleaned_df = clean_data(train_df, store_df)
 
-    cleaned_df.to_csv(output_path, index=False)
-    print(f"Cleaned dataset saved to {output_path}")
+    cleaned_df.to_csv(CLEANED_DATA_PATH, index=False)
+    print(f"Cleaned dataset saved to {CLEANED_DATA_PATH}")
 
 if __name__ == "__main__":
     main()

@@ -6,27 +6,22 @@ import joblib
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.base import clone
+from config import ENGINEERED_DATA_PATH, BEST_MODEL_PATH, METRICS_DIR
+from utils import load_features_and_target, calculate_metrics
+from config import ENGINEERED_DATA_PATH, BEST_MODEL_PATH, METRICS_DIR
 
-def load_data(filepath):
-    df = pd.read_csv(filepath)
-    y = df['Sales']
-    drop_cols = ['Sales', 'Date', 'Customers']
-    X = df.drop(columns=[col for col in drop_cols if col in df.columns])
-    return X, y
+# def load_data(filepath):
+#     df = pd.read_csv(filepath)
+#     y = df['Sales']
+#     drop_cols = ['Sales', 'Date', 'Customers']
+#     X = df.drop(columns=[col for col in drop_cols if col in df.columns])
+#     return X, y
 
 def main():
-    data_path = os.path.join('data', 'processed', 'engineered_data.csv')
-    model_path = os.path.join('models', 'best_model.joblib')
-    metrics_dir = os.path.join('reports', 'metrics')
-
-    os.makedirs(metrics_dir, exist_ok=True)
-
-    X, y = load_data(data_path)
-
-    best_model = joblib.load(model_path)
-
+    os.makedirs(METRICS_DIR, exist_ok=True)
+    X, y = load_features_and_target(ENGINEERED_DATA_PATH)
+    best_model = joblib.load(BEST_MODEL_PATH)
     base_model = clone(best_model)
-
     tscv = TimeSeriesSplit(n_splits=5)
 
     results = []
@@ -40,18 +35,13 @@ def main():
         model.fit(X_train, y_train)
         preds = model.predict(X_test)
 
-        r2 = r2_score(y_test, preds)
-        rmse = np.sqrt(mean_squared_error(y_test, preds))
-        mae = mean_absolute_error(y_test, preds)
+        metrics = calculate_metrics(y_test, preds)
+        metrics['Fold'] = f"Fold {fold}"
+        
+        metrics = {'Fold': metrics['Fold'], **{k: v for k, v in metrics.items() if k != 'Fold'}}
+        results.append(metrics)
 
-        results.append({
-            'Fold': f"Fold {fold}",
-            'R2 Score': r2,
-            'RMSE': rmse,
-            'MAE': mae
-        })
-
-        print(f"Fold {fold}: R²={r2:.4f}, RMSE={rmse:.2f}, MAE={mae:.2f}")
+        print(f"Fold {fold}: R²={metrics['R2 Score']:.4f}, RMSE={metrics['RMSE']:.2f}, MAE={metrics['MAE']:.2f}")
         fold += 1
 
     r2_scores = [r['R2 Score'] for r in results]
@@ -74,7 +64,7 @@ def main():
     final_df['RMSE'] = final_df['RMSE'].round(2)
     final_df['MAE'] = final_df['MAE'].round(2)
 
-    output_path = os.path.join(metrics_dir, 'final_validation_metrics.csv')
+    output_path = os.path.join(METRICS_DIR, 'final_validation_metrics.csv')
     final_df.to_csv(output_path, index=False)
 
     print("\nValidation Results:")

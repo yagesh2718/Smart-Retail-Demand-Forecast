@@ -3,24 +3,24 @@ import pandas as pd
 import joblib
 import shap
 import matplotlib.pyplot as plt
+from config import ENGINEERED_DATA_PATH, BEST_MODEL_PATH, FIGURES_DIR, MODELS_DIR
+from utils import load_features_and_target
+from config import ENGINEERED_DATA_PATH, BEST_MODEL_PATH, FIGURES_DIR, MODELS_DIR
 
-def load_data(filepath):
-    df = pd.read_csv(filepath)
-    drop_cols = ['Sales', 'Date', 'Customers']
-    X = df.drop(columns=[col for col in drop_cols if col in df.columns])
-    return X
+# def load_data(filepath):
+#     df = pd.read_csv(filepath)
+#     drop_cols = ['Sales', 'Date', 'Customers']
+#     X = df.drop(columns=[col for col in drop_cols if col in df.columns])
+#     return X
 
 def main():
-    data_path = os.path.join('data', 'processed', 'engineered_data.csv')
+    os.makedirs(FIGURES_DIR, exist_ok=True)
 
-    model_path = os.path.join('models', 'best_model.joblib')
+    model_path = BEST_MODEL_PATH
     if not os.path.exists(model_path):
-        model_path = os.path.join('models', 'tuned_xgboost.joblib')
+        model_path = os.path.join(MODELS_DIR, 'tuned_xgboost.joblib')
 
-    figures_dir = os.path.join('reports', 'figures')
-    os.makedirs(figures_dir, exist_ok=True)
-
-    X = load_data(data_path)
+    X, _ = load_features_and_target(ENGINEERED_DATA_PATH)
 
     model = joblib.load(model_path)
 
@@ -33,17 +33,17 @@ def main():
     shap.summary_plot(shap_values, X_sample, plot_type="bar", show=False)
     plt.title("SHAP Feature Importance")
     plt.tight_layout()
-    plt.savefig(os.path.join(figures_dir, 'shap_feature_importance.png'))
+    plt.savefig(os.path.join(FIGURES_DIR, 'shap_feature_importance.png'))
     plt.close()
 
     plt.figure(figsize=(10, 6))
     shap.summary_plot(shap_values, X_sample, show=False)
     plt.title("SHAP Summary Plot (Impact Distribution)")
     plt.tight_layout()
-    plt.savefig(os.path.join(figures_dir, 'shap_summary_plot.png'))
+    plt.savefig(os.path.join(FIGURES_DIR, 'shap_summary_plot.png'))
     plt.close()
 
-    print(f"SHAP visualizations saved to {figures_dir}")
+    print(f"SHAP visualizations saved to {FIGURES_DIR}")
 
 if __name__ == "__main__":
     main()

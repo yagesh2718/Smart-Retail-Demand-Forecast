@@ -2,14 +2,13 @@ import os
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+from config import RAW_STORE_PATH, CLEANED_DATA_PATH, FIGURES_DIR
 
 def load_data():
-    store_raw = pd.read_csv('data/raw/store.csv')
-
-    df_clean = pd.read_csv('data/processed/cleaned_data.csv')
+    store_raw = pd.read_csv(RAW_STORE_PATH)
+    df_clean = pd.read_csv(CLEANED_DATA_PATH)
     df_clean['Date'] = pd.to_datetime(df_clean['Date'])
     df_clean['Month'] = df_clean['Date'].dt.month
-
     return store_raw, df_clean
 
 def plot_missing_values(store_df, save_dir):
@@ -97,22 +96,20 @@ def plot_correlation_heatmap(df, save_dir):
     plt.close()
 
 def main():
-    save_dir = os.path.join('reports', 'figures')
-    os.makedirs(save_dir, exist_ok=True)
-
+    os.makedirs(FIGURES_DIR, exist_ok=True)
     store_raw, df_clean = load_data()
 
-    plot_missing_values(store_raw, save_dir)
-    plot_sales_distribution(df_clean, save_dir)
-    plot_monthly_sales(df_clean, save_dir)
-    plot_weekly_sales(df_clean, save_dir)
-    plot_store_type(df_clean, save_dir)
-    plot_promo_impact(df_clean, save_dir)
-    plot_holiday_impact(df_clean, save_dir)
-    plot_competition_distance(df_clean, save_dir)
-    plot_correlation_heatmap(df_clean, save_dir)
+    plot_missing_values(store_raw, FIGURES_DIR)
+    plot_sales_distribution(df_clean, FIGURES_DIR)
+    plot_monthly_sales(df_clean, FIGURES_DIR)
+    plot_weekly_sales(df_clean, FIGURES_DIR)
+    plot_store_type(df_clean, FIGURES_DIR)
+    plot_promo_impact(df_clean, FIGURES_DIR)
+    plot_holiday_impact(df_clean, FIGURES_DIR)
+    plot_competition_distance(df_clean, FIGURES_DIR)
+    plot_correlation_heatmap(df_clean, FIGURES_DIR)
 
-    print(f"EDA completed. Visualizations saved to: {save_dir}")
+    print(f"EDA completed. Visualizations saved to: {FIGURES_DIR}")
 
 if __name__ == "__main__":
     main()

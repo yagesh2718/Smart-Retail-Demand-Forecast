@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import sys
 import os
+from ui_utils import init_pipeline
 
 sys.path.append(os.path.abspath('.'))
 from src.predict import load_model, load_encoders, get_feature_list, predict_batch
@@ -11,10 +12,10 @@ def run():
     st.markdown("Upload a CSV file containing store data to generate bulk sales forecasts.")
     st.markdown("---")
 
-    @st.cache_resource
-    def init_pipeline():
-        model = load_model()
-        return model, load_encoders(), get_feature_list(model)
+    # @st.cache_resource
+    # def init_pipeline():
+    #     model = load_model()
+    #     return model, load_encoders(), get_feature_list(model)
         
     try:
         model, encoders, features = init_pipeline()

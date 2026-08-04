@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import os
+from config import ENGINEERED_DATA_PATH, METRICS_DIR
 
 def run():
     st.title("🏪 Rossmann Store Sales Prediction")
@@ -18,16 +19,15 @@ def run():
     """)
     
     st.header("Dataset Summary")
-    data_path = os.path.join('data', 'processed', 'engineered_data.csv')
-    if os.path.exists(data_path):
-        df = pd.read_csv(data_path, nrows=1000)
+    if os.path.exists(ENGINEERED_DATA_PATH):
+        df = pd.read_csv(ENGINEERED_DATA_PATH, nrows=1000)
         st.write(f"Previewing dataset containing {df.shape[1]} engineered features:")
         st.dataframe(df.head())
     else:
         st.warning("Data file not found. Ensure the pipeline has been run.")
         
     st.header("Model Performance (Final Validation)")
-    metrics_path = os.path.join('reports', 'metrics', 'final_validation_metrics.csv')
+    metrics_path = os.path.join(METRICS_DIR, 'final_validation_metrics.csv')
     if os.path.exists(metrics_path):
         metrics_df = pd.read_csv(metrics_path)
         st.dataframe(metrics_df, use_container_width=True)

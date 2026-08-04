@@ -6,15 +6,18 @@ import joblib
 from sklearn.model_selection import RandomizedSearchCV, TimeSeriesSplit, train_test_split
 from xgboost import XGBRegressor
 from lightgbm import LGBMRegressor
+from config import ENGINEERED_DATA_PATH, METRICS_DIR, MODELS_DIR
+from utils import load_features_and_target
+from config import ENGINEERED_DATA_PATH, METRICS_DIR, MODELS_DIR
 
-def load_data(filepath):
-    df = pd.read_csv(filepath)
+# def load_data(filepath):
+#     df = pd.read_csv(filepath)
 
-    y = df['Sales']
-    drop_cols = ['Sales', 'Date', 'Customers']
-    X = df.drop(columns=[col for col in drop_cols if col in df.columns])
+#     y = df['Sales']
+#     drop_cols = ['Sales', 'Date', 'Customers']
+#     X = df.drop(columns=[col for col in drop_cols if col in df.columns])
 
-    return X, y
+#     return X, y
 
 def get_param_grids():
     xgboost_grid = {
@@ -87,18 +90,15 @@ def tune_models(X, y, xgb_grid, lgb_grid):
     return pd.DataFrame(results)
 
 def main():
-    input_path = os.path.join('data', 'processed', 'engineered_data.csv')
-    metrics_dir = os.path.join('reports', 'metrics')
+    os.makedirs(METRICS_DIR, exist_ok=True)
+    os.makedirs(MODELS_DIR, exist_ok=True)
 
-    os.makedirs(metrics_dir, exist_ok=True)
-    os.makedirs('models', exist_ok=True)
-
-    X, y = load_data(input_path)
+    X, y = load_features_and_target(ENGINEERED_DATA_PATH)
     xgb_grid, lgb_grid = get_param_grids()
 
     results_df = tune_models(X, y, xgb_grid, lgb_grid)
 
-    output_path = os.path.join(metrics_dir, 'tuning_results.csv')
+    output_path = os.path.join(METRICS_DIR, 'tuning_results.csv')
     results_df.to_csv(output_path, index=False)
 
     print("\nTuning Summary:")

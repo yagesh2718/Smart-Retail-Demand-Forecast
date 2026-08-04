@@ -1,7 +1,10 @@
 import os
+import joblib
 import pandas as pd
 import numpy as np
 from sklearn.preprocessing import LabelEncoder
+from config import CLEANED_DATA_PATH, ENGINEERED_DATA_PATH, MODELS_DIR
+from utils import create_date_features
 
 def load_data(filepath):
     df = pd.read_csv(filepath)
@@ -38,33 +41,30 @@ def create_business_features(df):
     return df
 
 def encode_categorical_features(df):
-    le = LabelEncoder()
+    mappings = {}
+    cols_to_encode = ['StateHoliday', 'StoreType', 'Assortment']
+    
+    for col in cols_to_encode:
+        le = LabelEncoder()
+        df[col] = df[col].astype(str)
+        df[col] = le.fit_transform(df[col])
+        
+        mappings[col] = dict(zip(le.classes_, le.transform(le.classes_)))
 
-    df['StateHoliday'] = df['StateHoliday'].astype(str)
-    df['StateHoliday'] = le.fit_transform(df['StateHoliday'])
-
-    df['StoreType'] = df['StoreType'].astype(str)
-    df['StoreType'] = le.fit_transform(df['StoreType'])
-
-    df['Assortment'] = df['Assortment'].astype(str)
-    df['Assortment'] = le.fit_transform(df['Assortment'])
-
+    os.makedirs(MODELS_DIR, exist_ok=True)
+    joblib.dump(mappings, os.path.join(MODELS_DIR, 'encoder_mappings.joblib'))
+    
     return df
 
 def main():
-    input_path = os.path.join('data', 'processed', 'cleaned_data.csv')
-    output_path = os.path.join('data', 'processed', 'engineered_data.csv')
-
-    df = load_data(input_path)
+    df = load_data(CLEANED_DATA_PATH)
     df = create_date_features(df)
     df = create_business_features(df)
     df = encode_categorical_features(df)
 
     df = df.sort_values(by=['Date', 'Store']).reset_index(drop=True)
-
-    df.to_csv(output_path, index=False)
-
-    print(f"Engineered dataset saved to {output_path}")
+    df.to_csv(ENGINEERED_DATA_PATH, index=False)
+    print(f"Engineered dataset saved to {ENGINEERED_DATA_PATH}")
 
 if __name__ == "__main__":
     main()

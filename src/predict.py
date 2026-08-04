@@ -2,22 +2,22 @@ import os
 import pandas as pd
 import numpy as np
 import joblib
+from config import BEST_MODEL_PATH, MODELS_DIR, ENGINEERED_DATA_PATH
+from utils import create_date_features
 
 def load_model(model_path=None):
     if model_path is None:
-        model_path = os.path.join('models', 'best_model.joblib')
+        model_path = BEST_MODEL_PATH
         if not os.path.exists(model_path):
-            model_path = os.path.join('models', 'tuned_xgboost.joblib')
-
+            model_path = os.path.join(MODELS_DIR, 'tuned_xgboost.joblib')
     return joblib.load(model_path)
 
 def load_encoders():
-    encoders = {
-        'StoreType': {'a': 0, 'b': 1, 'c': 2, 'd': 3},
-        'Assortment': {'a': 0, 'b': 1, 'c': 2},
-        'StateHoliday': {'0': 0, 'a': 1, 'b': 2, 'c': 3, 0: 0, '0.0': 0}
-    }
-    return encoders
+    encoders_path = os.path.join(MODELS_DIR, 'encoder_mappings.joblib')
+    if os.path.exists(encoders_path):
+        return joblib.load(encoders_path)
+    else:
+        raise FileNotFoundError(f"Mappings not found at {encoders_path}. Run feature_engineering.py first.")
 
 def get_feature_list(model):
     if hasattr(model, 'feature_names_in_'):
@@ -35,15 +35,7 @@ def preprocess_input(df, encoders, expected_features):
 
     if 'Date' in df_processed.columns:
         df_processed['Date'] = pd.to_datetime(df_processed['Date'])
-        df_processed['Year'] = df_processed['Date'].dt.year
-        df_processed['Month'] = df_processed['Date'].dt.month
-        df_processed['Week'] = df_processed['Date'].dt.isocalendar().week.astype(int)
-        df_processed['Day'] = df_processed['Date'].dt.day
-
-        if 'DayOfWeek' not in df_processed.columns:
-            df_processed['DayOfWeek'] = df_processed['Date'].dt.dayofweek + 1
-
-        df_processed['Weekend'] = df_processed['DayOfWeek'].apply(lambda x: 1 if x >= 6 else 0).astype('int8')
+        df_processed = create_date_features(df_processed)
 
     for col, mapping in encoders.items():
         if col in df_processed.columns:
@@ -110,7 +102,7 @@ if __name__ == "__main__":
     print(f"Predicted Sales: {single_pred:.2f}")
 
     data_path = os.path.join('data', 'processed', 'engineered_data.csv')
-    if os.path.exists(data_path):
-        test_df = pd.read_csv(data_path, nrows=5)
+    if os.path.exists(ENGINEERED_DATA_PATH):
+        test_df = pd.read_csv(ENGINEERED_DATA_PATH, nrows=5)
         batch_results = predict_batch(test_df, model, encoders, features)
         print(batch_results[['Store', 'Date' if 'Date' in batch_results.columns else 'Year', 'Predicted_Sales']])

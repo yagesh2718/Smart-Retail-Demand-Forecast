@@ -1,0 +1,6 @@
+Model,R2 Score,RMSE,MAE
+Tuned XGBoost,0.8379,1227.97,875.02
+Tuned LightGBM,0.8305,1255.87,894.05
+Stacking Regressor,0.8254,1274.63,914.44
+Voting Regressor,0.8078,1337.27,945.01
+Baseline Random Forest,0.6276,1861.35,1284.32
